@@ -8,5 +8,11 @@ lib/Date/Easter.pm
 t/00basics.t
 t/01gregorian.t
 t/02orthodox.t
+t/03reference.t
+t/04ncal.t
+t/05algorithms.t
+t/06input.t
 t/90license.t
 t/91test-files.t
+t/data/easter-reference.txt
+t/data/make-reference.py

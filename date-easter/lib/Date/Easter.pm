@@ -24,11 +24,11 @@ other methods to call, that that proved to be rather sticky.
 
 use strict;
 use warnings;
-use Time::Local;
+use Carp qw(croak);
 use Exporter 'import';
 
 our @EXPORT  = qw( julian_easter gregorian_easter orthodox_easter easter );
-our $VERSION = '1.23';
+our $VERSION = '1.24';
 
 =pod
 
@@ -45,6 +45,7 @@ calendar.
 
 sub julian_easter {
     my ($year) = @_;
+    _check_year($year);
     my ( $G, $I, $J, $L, $month, $day, );
     $G     = $year % 19;
     $I     = ( 19 * $G + 15 ) % 30;
@@ -66,6 +67,7 @@ Gregorian calendar, which is what most of the world uses.
 
 sub gregorian_easter {
     my ($year) = @_;
+    _check_year($year);
     my ( $G, $C, $H, $I, $J, $L, $month, $day, );
     $G = $year % 19;
     $C = int( $year / 100 );
@@ -104,46 +106,80 @@ Apostolos Syropoulos
 
 =cut
 
-
 sub orthodox_easter {
-    my $year   = shift;
+    my ($year) = @_;
+    _check_year($year);
 
-    die "Invalid year for Gregorian calendar" if ($year < 1583);
+    # The Orthodox churches work out Easter in the Julian calendar (the
+    # Alexandrian computus). Take that date and re-express it in the
+    # Gregorian calendar, which is how the rest of us read a calendar.
+    my ( $month, $day ) = julian_easter($year);
+    my ( $y, $m, $d ) = _jdn_to_gregorian( _julian_to_jdn( $year, $month, $day ) );
 
-    # Find the date of the Paschal Full Moon (based on Alexandrian computus)
-    my $epact = ( ( $year % 19 ) * 11 ) % 30;
-    my $fullmoon = 5 - $epact;
-    $fullmoon += 30 if $fullmoon < -10;
-
-    # Convert from Julian to Gregorian calender
-    $fullmoon += int($year / 100) - int($year / 400) - 2;
-
-    my $month = 4;
-    if ( $fullmoon > 30 ) {
-        $month = 5;
-        $fullmoon -= 30;
-    } elsif ( $fullmoon <= 0 ) {
-        $month = 3;
-        $fullmoon += 31;
-    }
-
-    # Find the next Sunday
-    my $fullmoonday = dow( $fullmoon, $month, $year );
-    my $easter = $fullmoon + ( 7 - $fullmoonday );
-
-    if ( $month == 3 && $easter > 31 ) {
-        $month++;
-        $easter -= 31;
-    } elsif ( $month == 4 && $easter > 30 ) {
-        $month++;
-        $easter -= 30;
-    }
-    return ( $month, $easter );
+    # The two calendars drift apart by about 3 days every 400 years. After
+    # roughly the year 33,000 the Gregorian date of the Orthodox Easter
+    # lands in the next year, and a month and day alone would be wrong.
+    croak "Orthodox Easter for year $year falls in Gregorian year $y"
+      if $y != $year;
+    return ( $m, $d );
 }
 
 #}}}
 
-sub dow { ( localtime( timelocal( 0, 0, 0, $_[0], $_[1] - 1, $_[2] ) ) )[6] } 
+# Croak unless the year is a whole number from 1 to MAX_YEAR.
+use constant MAX_YEAR => 1_000_000_000;
+
+sub _check_year {
+    my $year = $_[0];
+    croak "Year is required" unless defined $year;
+    croak "Year must be a positive whole number, not '$year'"
+      unless $year =~ /\A\+?[0-9]+\z/ && $year >= 1;
+    croak "Year $year is too large (the limit is " . MAX_YEAR . ")"
+      if $year > MAX_YEAR;
+    $_[0] = $year + 0;
+    return 1;
+}
+
+# Julian Day Numbers, from the standard integer algorithms. Years here
+# are always 1 or more, so integer division never sees a negative number.
+sub _to_jdn {
+    my ( $y, $m, $d, $gregorian ) = @_;
+    my $a  = int( ( 14 - $m ) / 12 );
+    my $y2 = $y + 4800 - $a;
+    my $m2 = $m + 12 * $a - 3;
+    my $jdn = $d + int( ( 153 * $m2 + 2 ) / 5 ) + 365 * $y2 + int( $y2 / 4 );
+    $jdn += $gregorian
+      ? -int( $y2 / 100 ) + int( $y2 / 400 ) - 32045
+      : -32083;
+    return $jdn;
+}
+
+sub _gregorian_to_jdn { return _to_jdn( @_[ 0 .. 2 ], 1 ) }
+sub _julian_to_jdn    { return _to_jdn( @_[ 0 .. 2 ], 0 ) }
+
+sub _from_jdn {
+    my ( $jdn, $gregorian ) = @_;
+    my ( $b, $c );
+    if ($gregorian) {
+        my $a = $jdn + 32044;
+        $b = int( ( 4 * $a + 3 ) / 146097 );
+        $c = $a - int( 146097 * $b / 4 );
+    }
+    else {
+        $b = 0;
+        $c = $jdn + 32082;
+    }
+    my $d   = int( ( 4 * $c + 3 ) / 1461 );
+    my $e   = $c - int( 1461 * $d / 4 );
+    my $m   = int( ( 5 * $e + 2 ) / 153 );
+    my $day = $e - int( ( 153 * $m + 2 ) / 5 ) + 1;
+    my $month = $m + 3 - 12 * int( $m / 10 );
+    my $year  = 100 * $b + $d - 4800 + int( $m / 10 );
+    return ( $year, $month, $day );
+}
+
+sub _jdn_to_gregorian { return _from_jdn( $_[0], 1 ) }
+sub _jdn_to_julian    { return _from_jdn( $_[0], 0 ) }
 
 1;
 

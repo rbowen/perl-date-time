@@ -8,10 +8,10 @@ WriteMakefile(
     'ABSTRACT_FROM'    => 'lib/Date/Easter.pm',
     'AUTHOR'           => 'Rich Bowen <rbowen@rcbowen.com>',
     'LICENSE'          => 'apache_2_0',
-    'MIN_PERL_VERSION' => '5.006',
+    'MIN_PERL_VERSION' => '5.008003',
     'PREREQ_PM'        => {
         'Exporter'    => 0,
-        'Time::Local' => 0,
+        'Carp'        => 0,
     },
     'TEST_REQUIRES' => {
         'Test::More' => 0,
