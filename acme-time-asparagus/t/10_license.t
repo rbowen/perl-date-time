@@ -16,9 +16,9 @@ unlike( slurp('LICENSE'), qr/Artistic/, 'LICENSE has no Artistic License' );
 
 like( slurp('Makefile.PL'), qr/LICENSE\s*=>\s*'apache_2_0'/,
     'Makefile.PL declares apache_2_0' );
-like( slurp('Makefile.PL'), qr{github\.com/rbowen/perl-date-time\.git},
+like( slurp('Makefile.PL'), qr{github\.com/rbowen/acme-time-asparagus\.git},
     'Makefile.PL names the git repository' );
-like( slurp('Makefile.PL'), qr{github\.com/rbowen/perl-date-time/issues},
+like( slurp('Makefile.PL'), qr{github\.com/rbowen/acme-time-asparagus/issues},
     'Makefile.PL names the issue tracker' );
 
 for my $pm ( glob('lib/Acme/Time/*.pm') ) {

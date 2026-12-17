@@ -20,11 +20,11 @@ WriteMakefile(
         resources   => {
             repository => {
                 type => 'git',
-                url  => 'https://github.com/rbowen/perl-date-time.git',
-                web  => 'https://github.com/rbowen/perl-date-time',
+                url  => 'https://github.com/rbowen/acme-time-asparagus.git',
+                web  => 'https://github.com/rbowen/acme-time-asparagus',
             },
             bugtracker =>
-                { web => 'https://github.com/rbowen/perl-date-time/issues' },
+                { web => 'https://github.com/rbowen/acme-time-asparagus/issues' },
         },
     },
 );

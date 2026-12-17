@@ -2,7 +2,7 @@ package Acme::Time::Asparagus;
 use strict;
 use warnings;
 
-our $VERSION = '1.23';
+our $VERSION = '1.24';
 
 BEGIN {
     use Exporter();
@@ -161,7 +161,7 @@ The language argument to C<veggietime> should go away one day.
 You're kidding, right? Stop being so silly!
 
 If you must, the bug tracker is at
-L<https://github.com/rbowen/perl-date-time/issues>.
+L<https://github.com/rbowen/acme-time-asparagus/issues>.
 
 =head1 SEE ALSO
 

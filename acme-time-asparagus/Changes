@@ -67,3 +67,7 @@ Revision history for Perl extension Acme::Time::Asparagus.
     - Donut SYNOPSIS said "dounttime"; the function is donuttime.
     - POD syntax test, and a test that the SYNOPSIS answers are right.
     - Jokes kept.
+
+1.24  2026-12-17
+    - The repository and bug tracker links point at the new
+      rbowen/acme-time-asparagus repository.
