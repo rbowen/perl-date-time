@@ -2,7 +2,7 @@ package Acme::Time::FooClock;
 use strict;
 use warnings;
 
-our $VERSION = '1.22';
+our $VERSION = '1.23';
 
 BEGIN {
 }
@@ -17,16 +17,31 @@ Acme::Time::FooClock - Base class for picture clocks
 
 Used for making arbitrary picture-clock classes.
 
+ package Acme::Time::MyClock;
  use Acme::Time::FooClock;
- $times = [
+ use Exporter;
+ our @ISA    = qw(Exporter);
+ our @EXPORT = qw(footime);
+ our $times  = [
         'Tomato',      'Eggplant',       'Carrot',     'Garlic',
         'Green Onion', 'Pumpkin',        'Asparagus',  'Onion',
         'Corn',        'Brussels Sprout', 'Red Pepper', 'Cabbage',
     ];
 
- sub footime() {
+ sub footime {
      return Acme::Time::FooClock::time(shift);
  }
+
+ sub realtime {
+     return Acme::Time::FooClock::untime(shift);
+ }
+
+ 1;
+
+Then, elsewhere:
+
+ use Acme::Time::MyClock;
+ print footime('7:45');    # Corn before Onion
 
 =head1 DESCRIPTION
 
@@ -35,24 +50,58 @@ Used for making arbitrary picture-clock classes.
 Figures out time on the vegetable clock. See
 http://DrBacchus.com/images/clock.jpg
 
+This module holds the code for L<Acme::Time::Asparagus>,
+L<Acme::Time::Aubergine>, L<Acme::Time::DimSum> and L<Acme::Time::Donut>.
+A clock module only has to provide a package variable C<$times>: a list
+reference with twelve names, from the thing at one o'clock to the thing
+at twelve o'clock. The functions below find that list in the package that
+called them. Do not pass the list in. If the package has no C<$times>
+list of exactly twelve things, they croak.
+
+=head1 FUNCTIONS
+
+=head2 Acme::Time::FooClock::time
+
+    print Acme::Time::FooClock::time('5:17');
+    print Acme::Time::FooClock::time;          # defaults to current time
+
+Returns the veggie time equivalent of a time expressed in the format
+hh:mm. Will round to the nearest five minutes. The hour may be 0 to 24
+and the minute 0 to 59; C<hh:mm:ss> is accepted and the seconds are
+ignored. With no argument (or undef) the current local time is used.
+Bad input croaks. See L<Acme::Time::Asparagus/ERRORS>.
+
+Up to half past the answer reads "Carrot past Onion". After that it reads
+"Corn before Onion". On the hour it is the name of the hour alone. Noon,
+midnight and 24:00 are all the twelfth name.
+
+=head2 Acme::Time::FooClock::untime
+
+    print Acme::Time::FooClock::untime('Carrot past Onion');   # 8:15
+
+The reverse of C<time>. It returns C<h:mm> on a twelve-hour face. Capital
+letters and extra spaces do not matter. A phrase that the clock would not
+say ("Corn past Onion", "Carrot before Onion") croaks, and so does anything
+that is not made of names from the list.
+
 =head1 BUGS/ToDo
 
 I suppose one could consider the very existence of this module to be a
 bug. Also, I have never been quite sure if that thing was a brussel
 sprout or a cauliflower.
 
-The input checking could probably be improved.
-
 Make it easier to extend for use with other varieties of clocks. I am
 considering having a more generic Acme::Time::Food, of which this would
 be a subclass. Subclasses would just pass in a listref of foods. This
 would make the module more useful to the sushi crowd, for example.
 
-Some way to convert back to "real" time from vegetable notation.
-
 =head1 SUPPORT
 
 You're kidding, right? Stop being so silly!
+
+=head1 SEE ALSO
+
+L<Acme::Time::Asparagus>
 
 =head1 AUTHOR
 
@@ -78,14 +127,6 @@ distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
 WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
 License for the specific language governing permissions and limitations
 under the License.
-
-=head1 veggietime
-
-    print veggietime('5:17'); 
-    print veggietime; # defaults to current time 
-
-Returns the veggie time equivalent of a 12-hour time expressed in the
-format hh:mm. Will round to the nearest vegetable.
 
 =cut
 

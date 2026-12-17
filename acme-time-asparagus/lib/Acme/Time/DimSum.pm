@@ -2,7 +2,7 @@ package Acme::Time::DimSum;
 use strict;
 use warnings;
 
-our $VERSION = '1.22';
+our $VERSION = '1.23';
 
 BEGIN {
     use Exporter();
@@ -28,12 +28,51 @@ Acme::Time::DimSum - DimSum Time!
 
 =head1 SYNOPSIS
 
-    use Acme::Time::DimSum;
-    print sushitime("5:38");
+    use Acme::Time::DimSum qw(sushitime realtime);
+    print sushitime("5:38"), "\n";           # Fried Won Ton before Spring Roll
+    print realtime("Fried Won Ton before Spring Roll"), "\n";   # 5:40 (rounded to five minutes)
 
 See Acme::Time::Asparagus and Acme::Time::FooClock for more details.
 
 Buy your dimsum clock at http://www.sushiclock.com/dimsum.html
+
+=head1 DESCRIPTION
+
+A clock with dim sum where the numbers would be. Potsticker is one o'clock
+and Pork Bun is twelve.
+
+The rules are the same as for L<Acme::Time::Asparagus>: the time is
+rounded to the nearest five minutes, midnight and noon are both the
+twelfth thing, and bad input croaks.
+
+=head1 FUNCTIONS
+
+=head2 sushitime
+
+    print sushitime('5:17');
+    print sushitime;            # defaults to current time
+
+Takes a time in the form hh:mm (hour 0 to 24) and returns the phrase for
+it. With no argument it uses the current local time. Exported by default.
+
+=head2 realtime
+
+    print realtime('Fried Won Ton before Spring Roll');
+
+Takes a phrase from this clock and returns the time, as h:mm on a
+twelve-hour face. Exported on request.
+
+=head1 ERRORS
+
+See L<Acme::Time::Asparagus/ERRORS>.
+
+=head1 SEE ALSO
+
+L<Acme::Time::Asparagus>, L<Acme::Time::FooClock>
+
+=head1 AUTHOR
+
+Rich 'DrBacchus' Bowen, CPAN ID RBOW, rbowen@rcbowen.com
 
 =head1 LICENSE
 

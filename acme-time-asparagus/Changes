@@ -60,3 +60,10 @@ Revision history for Perl extension Acme::Time::Asparagus.
     - bin/veggietime takes times on the command line, -c to pick the
       clock (asparagus, aubergine, dimsum, donut) and -r to go backward.
     - Behavior note: a bare hour such as "5" is now an error. Use "5:00".
+
+1.23  Thu Dec 17 2026
+    - Documentation rewritten for every module: SYNOPSIS examples that run
+      (and are tested), every function, every error message, SEE ALSO.
+    - Donut SYNOPSIS said "dounttime"; the function is donuttime.
+    - POD syntax test, and a test that the SYNOPSIS answers are right.
+    - Jokes kept.
