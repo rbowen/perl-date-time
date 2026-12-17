@@ -4,7 +4,7 @@ use warnings;
 use Carp;
 use Exporter ();
 
-our $VERSION     = '1.16';
+our $VERSION     = '1.17';
 our @ISA         = qw(Exporter);
 # Give a hoot don't pollute, do not export more than needed by default
 our @EXPORT      = qw(golden);
@@ -77,7 +77,7 @@ under the License.
  Date::Easter
  Date::Passover
 
-The source is at L<https://github.com/rbowen/perl-date-time>.
+The source is at L<https://github.com/rbowen/date-passover>.
 
 =cut
 

@@ -119,7 +119,7 @@ BUGS
 SUPPORT
     Email the author, or post to the datetime@perl.org mailing list. Bugs
     and patches are welcome at
-    <https://github.com/rbowen/perl-date-time/issues>.
+    <https://github.com/rbowen/date-passover/issues>.
 
 AUTHOR
             Rich Bowen
@@ -154,5 +154,5 @@ SEE ALSO
     The Python convertdate library, used to check the results,
     <https://github.com/fitnr/convertdate>.
 
-    The source is at <https://github.com/rbowen/perl-date-time>.
+    The source is at <https://github.com/rbowen/date-passover>.
 

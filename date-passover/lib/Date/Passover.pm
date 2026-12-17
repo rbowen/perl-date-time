@@ -5,7 +5,7 @@ use Carp;
 use Exporter ();
 use Scalar::Util qw(blessed);
 
-our $VERSION   = '2.04';
+our $VERSION   = '2.05';
 our @ISA       = qw(Exporter);
 our @EXPORT    = qw(passover roshhashanah);
 our @EXPORT_OK = qw(yomkippur sukkot purim shavuot hanukkah);
@@ -252,7 +252,7 @@ use overload
   'bool'   => sub { 1 },
   fallback => 1;
 
-our $VERSION = '2.04';
+our $VERSION = '2.05';
 
 sub _from_rd {
     my ( $class, $rd ) = @_;
@@ -342,7 +342,7 @@ None yet, but I expect I'll take care of that pretty soon.
 =head1 SUPPORT
 
 Email the author, or post to the datetime@perl.org mailing list. Bugs and
-patches are welcome at L<https://github.com/rbowen/perl-date-time/issues>.
+patches are welcome at L<https://github.com/rbowen/date-passover/issues>.
 
 =head1 AUTHOR
 
@@ -380,6 +380,6 @@ Calendrical Calculations, by Nachum Dershowitz and Edward Reingold.
 The Python convertdate library, used to check the results,
 L<https://github.com/fitnr/convertdate>.
 
-The source is at L<https://github.com/rbowen/perl-date-time>.
+The source is at L<https://github.com/rbowen/date-passover>.
 
 =cut

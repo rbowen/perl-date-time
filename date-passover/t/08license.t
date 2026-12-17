@@ -27,9 +27,9 @@ for my $pm ( 'lib/Date/Passover.pm', 'lib/Date/GoldenNumber.pm' ) {
 
 my $mf = slurp('Makefile.PL');
 like( $mf, qr/LICENSE\s*=>\s*'apache_2_0'/, 'Makefile.PL declares apache_2_0' );
-like( $mf, qr{github\.com/rbowen/perl-date-time\.git},
+like( $mf, qr{github\.com/rbowen/date-passover\.git},
     'Makefile.PL names the git repository' );
-like( $mf, qr{github\.com/rbowen/perl-date-time/issues},
+like( $mf, qr{github\.com/rbowen/date-passover/issues},
     'Makefile.PL names the issue tracker' );
 
 done_testing();

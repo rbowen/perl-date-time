@@ -59,3 +59,7 @@ Revision history for Perl extension Date::Passover.
       1.16 documents its function and its errors. README is now generated
       from the POD of Date::Passover.
     - Added a POD test.
+
+2.05  2026-12-17
+    - The repository and bug tracker links point at the new
+      rbowen/date-passover repository. Date::GoldenNumber is 1.17.

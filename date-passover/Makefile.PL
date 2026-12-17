@@ -24,11 +24,11 @@ WriteMakefile(
         resources   => {
             repository => {
                 type => 'git',
-                url  => 'https://github.com/rbowen/perl-date-time.git',
-                web  => 'https://github.com/rbowen/perl-date-time',
+                url  => 'https://github.com/rbowen/date-passover.git',
+                web  => 'https://github.com/rbowen/date-passover',
             },
             bugtracker =>
-              { web => 'https://github.com/rbowen/perl-date-time/issues' },
+              { web => 'https://github.com/rbowen/date-passover/issues' },
         },
     },
 );
