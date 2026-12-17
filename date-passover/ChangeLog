@@ -47,3 +47,8 @@ Revision history for Perl extension Date::Passover.
     - Date::Passover::Day has a datetime method that returns a DateTime
       object. DateTime is loaded only when you call it. A DateTime (or
       anything with a year method) can be passed in place of the year.
+
+2.03
+    - New command line script, bin/passover: prints Purim, Passover,
+      Shavuot, Rosh Hashanah, Yom Kippur, Sukkot and Hanukkah for the years
+      given.

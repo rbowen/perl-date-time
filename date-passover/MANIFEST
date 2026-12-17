@@ -1,3 +1,4 @@
+bin/passover
 ChangeLog
 lib/Date/GoldenNumber.pm
 lib/Date/Passover.pm
@@ -17,6 +18,7 @@ t/08license.t
 t/09test-files.t
 t/10holidays.t
 t/11datetime.t
+t/12passover-script.t
 t/data/hebrew-reference.txt
 t/data/holidays-reference.txt
 t/data/README

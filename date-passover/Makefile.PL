@@ -6,6 +6,7 @@ use ExtUtils::MakeMaker;
 # the contents of the Makefile that is written.
 WriteMakefile(
     NAME         => 'Date::Passover',
+    EXE_FILES    => ['bin/passover'],
     VERSION_FROM => 'lib/Date/Passover.pm',    # finds $VERSION
     AUTHOR       => 'Rich Bowen (rbowen@rcbowen.com)',
     ABSTRACT     => 'When is Passover? When is Rosh Hashanah?',
