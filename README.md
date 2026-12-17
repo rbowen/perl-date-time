@@ -1,79 +1,57 @@
 perl-date-time
 ==============
 
-Rich Bowen's Perl date and time modules. Some are useful. Some are in the
-Acme namespace, which means they are not.
+**This repository has moved.** Each module now has its own repository,
+with its full history. This copy is kept so old links still work, but it
+gets no more changes. Please file issues and pull requests in the new
+repositories.
 
-All of them are on CPAN under the author ID
-[RBOW](https://metacpan.org/author/RBOW). Each folder here is one CPAN
-distribution, with its own `Makefile.PL`, tests and `Changes`.
-
-| Folder | CPAN distribution | What it does |
+| Module | New repository | CPAN |
 |---|---|---|
-| [`date-easter`](date-easter) | [Date-Easter](https://metacpan.org/dist/Date-Easter) | Calculates Easter for any year: Western (Gregorian), Orthodox and Julian. Comes with an `easter` command. |
-| [`date-passover`](date-passover) | [Date-Passover](https://metacpan.org/dist/Date-Passover) | When is Passover? When is Rosh Hashanah? Also includes Date::GoldenNumber, the golden number used in John Conway's date calculations. |
-| [`date-doomsday`](date-doomsday) | [Date-DayOfWeek](https://metacpan.org/dist/Date-DayOfWeek) | The day of the week for any date, using John Conway's Doomsday rule (Date::Doomsday). Also tells you what that means for your birthday, your nails and your sneezes. |
-| [`acme-time-asparagus`](acme-time-asparagus) | [Acme-Time-Asparagus](https://metacpan.org/dist/Acme-Time-Asparagus) | Tells the time on a vegetable clock. Also in aubergine, dim sum and donut. Comes with a `veggietime` command. |
+| Date::Easter | [rbowen/date-easter](https://github.com/rbowen/date-easter) | [Date-Easter](https://metacpan.org/dist/Date-Easter) |
+| Date::Passover | [rbowen/date-passover](https://github.com/rbowen/date-passover) | [Date-Passover](https://metacpan.org/dist/Date-Passover) |
+| Date::DayOfWeek | [rbowen/date-dayofweek](https://github.com/rbowen/date-dayofweek) | [Date-DayOfWeek](https://metacpan.org/dist/Date-DayOfWeek) |
+| Acme::Time::Asparagus | [rbowen/acme-time-asparagus](https://github.com/rbowen/acme-time-asparagus) | [Acme-Time-Asparagus](https://metacpan.org/dist/Acme-Time-Asparagus) |
 
-The folder name `date-doomsday` is older than the distribution name. The
-distribution is Date-DayOfWeek.
+The folder `date-doomsday` here became the `date-dayofweek` repository,
+to match its CPAN name.
 
-## The modules
+## What each one does
 
-### Date-Easter
+- **Date::Easter** - Easter for any year: Western, Orthodox and Julian.
+- **Date::Passover** - Passover, Rosh Hashanah and the holidays that
+  follow from them. Also Date::GoldenNumber, the golden number used in
+  John Conway's date calculations. Comes with a `passover` command.
+- **Date::DayOfWeek** - the day of the week for any date, by John
+  Conway's Doomsday rule (Date::Doomsday). Also tells you what that means
+  for your birthday, your nails and your sneezes. Comes with a
+  `dayofweek` command.
+- **Acme::Time::Asparagus** - tells the time on a vegetable clock, or in
+  aubergine, dim sum and donut. Comes with a `veggietime` command.
 
-- **Date::Easter** - Easter Sunday for a given year, by the Western,
-  Orthodox or Julian method.
+## Rich's other Perl modules
 
-### Date-Passover
+| Module | Repository |
+|---|---|
+| Date::Discordian | [rbowen/date-discordian](https://github.com/rbowen/date-discordian) |
+| Date::ISO | [rbowen/date-iso](https://github.com/rbowen/date-iso) |
+| Date::Leapyear | [rbowen/date-leapyear](https://github.com/rbowen/date-leapyear) |
+| Date::Chinese | [rbowen/date-chinese](https://github.com/rbowen/date-chinese) |
+| Date::SundayLetter | [rbowen/date-sundayletter](https://github.com/rbowen/date-sundayletter) |
+| Date::Algorithms (never released) | [rbowen/date-algorithms](https://github.com/rbowen/date-algorithms) |
+| Date::Calendrical (never released) | [rbowen/date-calendrical](https://github.com/rbowen/date-calendrical) |
+| Time::Storable (never released) | [rbowen/time-storable](https://github.com/rbowen/time-storable) |
+| Apache::Htgroup | [rbowen/apache-htgroup](https://github.com/rbowen/apache-htgroup) |
+| Apache::BruteWatch | [rbowen/apache-brutewatch](https://github.com/rbowen/apache-brutewatch) |
+| Apache::Perldoc | [rbowen/apache-perldoc](https://github.com/rbowen/apache-perldoc) |
+| Acme::Apache::Werewolf | [rbowen/acme-apache-werewolf](https://github.com/rbowen/acme-apache-werewolf) |
+| Geo::Cache | [rbowen/geo-cache](https://github.com/rbowen/geo-cache) |
+| Parse::Nessus::XML | [rbowen/parse-nessus-xml](https://github.com/rbowen/parse-nessus-xml) |
+| Nessus tools (never released) | [rbowen/nessus-tools](https://github.com/rbowen/nessus-tools) |
 
-- **Date::Passover** - the dates of Passover and Rosh Hashanah.
-- **Date::GoldenNumber** - the golden number of a year, used to place a
-  year in the 19-year lunar cycle.
-
-### Date-DayOfWeek
-
-- **Date::DayOfWeek** - the day of the week for any date.
-- **Date::Doomsday** - Conway's "doomsday" for a year: the weekday that
-  4/4, 6/6, 8/8, 10/10, 12/12 and the last day of February share.
-- **Date::DayOfWeek::Birthday** - "Monday's child is fair of face ..."
-- **Date::DayOfWeek::Nails** - "Cut your nails on a Friday, cut them for
-  woe ..."
-- **Date::DayOfWeek::Sneeze** - Sneezing on Sunday is bad luck!
-
-### Acme-Time-Asparagus
-
-- **Acme::Time::Asparagus** - time on the vegetable clock.
-- **Acme::Time::Aubergine** - the vegetable clock, in the King's English.
-- **Acme::Time::DimSum** - dim sum time!
-- **Acme::Time::Donut** - donut time!!
-- **Acme::Time::FooClock** - the base class for picture clocks, if you
-  want to make your own.
-
-## Installing
-
-From CPAN, with any CPAN client:
-
-    cpanm Date::Easter
-
-From this repository, in one module's folder:
-
-    cd date-easter
-    perl Makefile.PL
-    make
-    make test
-    make install
-
-## Related
-
-[Date::Discordian](https://metacpan.org/dist/Date-Discordian) converts
-dates to and from the Discordian calendar. It lives in its own repository.
-
-## License
-
-Apache License, Version 2.0. Each folder has its own `LICENSE` file.
+All of the released ones are on CPAN under the author ID
+[RBOW](https://metacpan.org/author/RBOW).
 
 ## Author
 
-Rich Bowen (DrBacchus), <rbowen@rcbowen.com>. Report bugs at
-<https://github.com/rbowen/perl-date-time/issues>.
+Rich Bowen (DrBacchus), <rbowen@rcbowen.com>.
