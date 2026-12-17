@@ -18,7 +18,7 @@ my $pm = slurp('lib/Date/Easter.pm');
 my ($section) = $pm =~ /^=head1 LICENSE\s*\n(.*?)^=/ms;
 ok( defined $section, 'the module has a LICENSE section' );
 like( $section, qr/Apache License, Version 2\.0/, 'the LICENSE section names Apache 2.0' );
-like( $section, qr/Copyright 2003-2026 Rich Bowen\./, 'the copyright line is there' );
+like( $section, qr/Copyright 2000-2026 Rich Bowen\./, 'the copyright line is there' );
 unlike( $pm, qr/Artistic|same terms as Perl/i, 'the module has no Perl license text' );
 
 like( slurp('Makefile.PL'), qr/'LICENSE'\s*=>\s*'apache_2_0'/,

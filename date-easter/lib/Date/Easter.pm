@@ -55,7 +55,7 @@ use Exporter 'import';
 our @EXPORT    = qw( julian_easter gregorian_easter orthodox_easter easter );
 our @EXPORT_OK = ( @EXPORT, qw( moveable_feast moveable_feasts easter_datetime ) );
 our %EXPORT_TAGS = ( all => [@EXPORT_OK] );
-our $VERSION   = '1.27';
+our $VERSION   = '1.28';
 
 =pod
 
@@ -464,7 +464,7 @@ L<bin/easter>.
 
 =head1 LICENSE
 
-Copyright 2003-2026 Rich Bowen.
+Copyright 2000-2026 Rich Bowen.
 
 Licensed under the Apache License, Version 2.0 (the "License"); you may
 not use this file except in compliance with the License. You may obtain a

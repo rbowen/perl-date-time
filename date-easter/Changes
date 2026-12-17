@@ -1,5 +1,9 @@
 Revision history for Perl extension Date::Easter.
 
+1.28  2026-12-17
+	- The copyright starts in 2000, the year of the first CPAN release,
+	  not 2003.
+
 1.27  2026-12-17
 	- Documentation rewritten: SYNOPSIS examples checked by running
 	  them, the three Easters explained, every function, every error,
