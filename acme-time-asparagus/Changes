@@ -38,3 +38,15 @@ Revision history for Perl extension Acme::Time::Asparagus.
       License, Version 2.0. LICENSE holds the full text; each module has
       a LICENSE section.
     - Tests that check the license and that no CVS keywords come back.
+
+1.21  Thu Dec 17 2026
+    - Bad times now croak with a clear message instead of returning
+      nothing or a wrong vegetable. Fixed: "25:00" and "24:58" returned
+      nothing; "-3:00" returned "Corn"; "abc" returned "Cabbage"; "0"
+      meant "now".
+    - An empty string is no longer "now". Leave the argument out for now.
+    - Hours 0 and 24 are twelve o'clock on purpose now, not by way of a
+      negative array index. Accepted range is 0:00 to 24:00.
+    - A clock module without a list of twelve things croaks.
+    - Tests: every minute from 0:00 to 24:00 on all four clocks, checked
+      against a second method; every error; test file hygiene.

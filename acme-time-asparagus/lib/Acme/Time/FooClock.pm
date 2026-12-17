@@ -2,7 +2,7 @@ package Acme::Time::FooClock;
 use strict;
 use warnings;
 
-our $VERSION = '1.20';
+our $VERSION = '1.21';
 
 BEGIN {
 }
@@ -93,45 +93,77 @@ format hh:mm. Will round to the nearest vegetable.
 
 # sub time {{{
 
-sub time {
-    my $time = shift;
-    my $class =caller();
+use Carp ();
 
+# Errors should point at the code that called a clock, not at this module.
+our @CARP_NOT = qw(
+    Acme::Time::Asparagus Acme::Time::Aubergine
+    Acme::Time::DimSum Acme::Time::Donut
+);
+
+# Find the list of twelve things for the module that called us.
+sub _times_for {
+    my $class = shift;
     my $times;
     {
         no strict 'refs';
         $times = ${ $class . '::times' };
     }
+    Carp::croak("$class has no \$times list of twelve things")
+        unless ref $times eq 'ARRAY' && @$times == 12;
+    return $times;
+}
 
-    my ($h, $m);
+# Turn 'H:MM' (or 'H:MM:SS') into hour and minute, or croak.
+sub _parse {
+    my $time = shift;
+    Carp::croak('Time must be in the form hh:mm, not a reference')
+        if ref $time;
+    my ( $h, $m ) = $time =~ /^\s*(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?\s*$/
+        or Carp::croak("Cannot understand time '$time'; use the form hh:mm");
+    Carp::croak("Hour '$h' is out of range (0 to 24)") if $h > 24;
+    Carp::croak("Minute '$m' is out of range (0 to 59)") if $m > 59;
+    Carp::croak("Time '$time' is past 24:00") if $h == 24 && $m > 0;
+    return ( $h, $m );
+}
 
-    if ($time) {
-        ($h, $m) = split /:/, $time;
-    } else {
+sub time {
+    my $time  = shift;
+    my $times = _times_for( scalar caller() );
+
+    my ( $h, $m );
+
+    if ( defined $time ) {
+        ( $h, $m ) = _parse($time);
+    }
+    else {
         my @t = localtime;
-        $h=$t[2];
-        $m=$t[1];
+        $h = $t[2];
+        $m = $t[1];
     }
 
     # o/~ We are the pirates who don't do anything o/~
-    my $v = ( int( $m / 5 + 0.5 ) );
+    # Round to the nearest five minutes. 58 minutes past rounds up to
+    # the next hour.
+    my $v = int( ( $m + 2 ) / 5 );
     if ( $v == 12 ) {
         $v = 0;
         $h += 1;
     }
 
-    $h-=12 if $h>12;
+    # 0 and 24 are twelve o'clock
+    $h = $h % 12 || 12;
 
-    if ($v == 0) {
-        return $times->[$h - 1];
-    } elsif ($v > 6) { # Won't you join me in my irritating little song?
-        $h++;
-        $h=1 if $h==13;
-        return $times->[$v - 1] . ' before ' . $times->[$h - 1];
-    } else { # It would be an honor!
-        return $times->[$v - 1] . ' past ' . $times->[$h - 1];
+    if ( $v == 0 ) {
+        return $times->[ $h - 1 ];
     }
-} # }}}
+    elsif ( $v > 6 ) {    # Won't you join me in my irritating little song?
+        $h = $h % 12 + 1;
+        return $times->[ $v - 1 ] . ' before ' . $times->[ $h - 1 ];
+    }
+    else {                # It would be an honor!
+        return $times->[ $v - 1 ] . ' past ' . $times->[ $h - 1 ];
+    }
+}    # }}}
 
 "Look. It's a cebu!";
-
