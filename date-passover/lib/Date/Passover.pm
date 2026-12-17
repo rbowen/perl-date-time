@@ -5,7 +5,7 @@ use Carp;
 use Exporter ();
 use Scalar::Util qw(blessed);
 
-our $VERSION   = '2.03';
+our $VERSION   = '2.04';
 our @ISA       = qw(Exporter);
 our @EXPORT    = qw(passover roshhashanah);
 our @EXPORT_OK = qw(yomkippur sukkot purim shavuot hanukkah);
@@ -19,15 +19,45 @@ Date::Passover - When is Passover? When is Rosh Hashanah?
 
   use Date::Passover;
 
-  ($month, $day ) = roshhashanah( 1997 );
-  $date_obj = roshhashanah( 1997 );
+  ($month, $day ) = roshhashanah( 1997 );     # 10, 2
+  $date_obj = roshhashanah( 1997 );           # 1997-10-02
 
-  ( $month, $day ) = passover( 1997 );
-  $date_obj = passover( 1997 );
+  ( $month, $day ) = passover( 1997 );        # 4, 22
+  $date_obj = passover( 1997 );             # 1997-04-22
+
+  use Date::Passover qw(:all);
+  print scalar yomkippur(2026), "\n";        # 2026-09-21
+  print hanukkah(2026)->dow, "\n";            # 6, a Saturday
 
 =head1 DESCRIPTION
 
 Calculate the date of Passover or Rosh Hashanah for any given year.
+
+Years are Gregorian years from 1 to 9999. The dates are the civil
+(Gregorian) dates of the first day of the holiday. Jewish holidays begin at
+sundown the evening before, so Passover 1996 is listed as 4 April, and the
+seder is the evening of 3 April.
+
+The calendar is worked out exactly, with integer arithmetic, using the
+method from I<Calendrical Calculations> by Nachum Dershowitz and Edward
+Reingold. Version 1 of this module used the Gauss/Conway approximation,
+which only worked for 1900 to 2099. Every year from 1 to 9999 has been
+checked against the Python F<convertdate> library, and Passover is always
+163 days before the Rosh Hashanah that falls in the same Gregorian year.
+
+Dates before 1583 are in the proleptic Gregorian calendar, the same
+calendar extended backwards. Gregorian years drift against Hebrew years by
+about a day every 231 years, so Rosh Hashanah is not always between 5
+September and 5 October in the far past or future.
+
+=head2 The postponement rules
+
+The Hebrew calendar moves Rosh Hashanah later (the I<dehiyyot>) so that it
+never falls on a Sunday, Wednesday or Friday (I<lo ADU rosh>), moves it when
+the new moon is at or after noon (I<molad zaken>), and keeps years from
+being 356 days (I<BeTUTeKaPoT>) or 382 days (I<GaTaRaD>) long. All four are
+applied. The tests check the weekday of Rosh Hashanah and the length of the
+year for every year from 1 to 9999.
 
 =cut
 
@@ -222,7 +252,7 @@ use overload
   'bool'   => sub { 1 },
   fallback => 1;
 
-our $VERSION = '2.03';
+our $VERSION = '2.04';
 
 sub _from_rd {
     my ( $class, $rd ) = @_;
@@ -251,13 +281,68 @@ sub datetime {
 
 1;
 
+=head1 Date::Passover::Day
+
+In scalar context every function returns a Date::Passover::Day object.
+This replaces the Date::ICal object that version 1 returned, so
+Date::ICal is no longer needed. The object prints as C<YYYY-MM-DD>, and
+compares with C<< < >>, C<< == >> and so on by day.
+
+=over 4
+
+=item year, month, day
+
+The Gregorian date. The month is 1 to 12.
+
+=item ymd
+
+The date as C<YYYY-MM-DD>.
+
+=item ical
+
+The date in the form Date::ICal gave it, C<YYYYMMDDT000000Z>.
+
+=item dow
+
+The day of the week, 0 for Sunday through 6 for Saturday.
+
+=item rd
+
+The Rata Die day number: 1 is 1 January of year 1.
+
+=item utc_rd_values
+
+Returns C<( $rd, 0, 0 )>, so C<< DateTime->from_object( object => $day ) >>
+works.
+
+=item datetime
+
+Returns a L<DateTime> object for the day. DateTime is loaded when you call
+this, and is not a prerequisite of this module.
+
+=back
+
+=head1 EXPORTS
+
+C<passover> and C<roshhashanah> are exported by default.
+C<yomkippur>, C<sukkot>, C<purim>, C<shavuot> and C<hanukkah> are exported
+on request, and all seven with C<:all>.
+
+=head1 ERRORS
+
+Every function croaks, with a message that names the function, if the year
+is missing, is not an integer, or is outside 1 to 9999. Version 1 only
+carped for years outside 1900 to 2099 and returned an answer anyway. The
+year may also be an object with a C<year> method, such as a L<DateTime>.
+
 =head1 BUGS
 
 None yet, but I expect I'll take care of that pretty soon.
 
 =head1 SUPPORT
 
-Email the author, or post to the datetime@perl.org mailing list.
+Email the author, or post to the datetime@perl.org mailing list. Bugs and
+patches are welcome at L<https://github.com/rbowen/perl-date-time/issues>.
 
 =head1 AUTHOR
 
@@ -265,6 +350,8 @@ Email the author, or post to the datetime@perl.org mailing list.
 	CPAN ID: RBOW
 	rbowen@rcbowen.com
 	http://www.rcbowen.com
+
+Peter Kankowski sent the fixes to the original calculation.
 
 =head1 LICENSE
 
@@ -284,7 +371,15 @@ under the License.
 =head1 SEE ALSO
 
  perl(1)
- Date::Easter
  Date::GoldenNumber
+ Date::Easter
+ DateTime
+
+Calendrical Calculations, by Nachum Dershowitz and Edward Reingold.
+
+The Python convertdate library, used to check the results,
+L<https://github.com/fitnr/convertdate>.
+
+The source is at L<https://github.com/rbowen/perl-date-time>.
 
 =cut

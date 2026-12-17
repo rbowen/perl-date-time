@@ -15,6 +15,7 @@ WriteMakefile(
     PREREQ_PM    => {
         'Carp'         => 0,
         'Exporter'     => 0,
+        'File::Spec'   => 0,
         'Scalar::Util' => 0,
         'Test::More'   => 0,
     },

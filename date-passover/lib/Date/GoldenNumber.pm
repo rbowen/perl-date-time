@@ -4,7 +4,7 @@ use warnings;
 use Carp;
 use Exporter ();
 
-our $VERSION     = '1.15';
+our $VERSION     = '1.16';
 our @ISA         = qw(Exporter);
 # Give a hoot don't pollute, do not export more than needed by default
 our @EXPORT      = qw(golden);
@@ -18,13 +18,32 @@ Date::GoldenNumber - Calculates the golden number used in John Conway's date cal
 =head1 SYNOPSIS
 
   use Date::GoldenNumber;
-  $g = golden( 1992 );
+  $g = golden( 1992 );    # 17
 
 =head1 DESCRIPTION
 
 Most of John Conway's date calculation algorithms need the golden
 number, which is Remainder(Y/19) + 1. Yes, this is very simple, but it
-is inconvenient to have to rember this.
+is inconvenient to have to remember this.
+
+The golden number says where a year falls in the 19 year Metonic cycle, after
+which the phases of the moon repeat on nearly the same dates. It is 1 to 19.
+Year 1 has golden number 2, and the number repeats every 19 years.
+
+Date::Passover used this in version 1 and no longer needs it, since it now
+calculates the Hebrew calendar exactly. It stays here for anyone using
+Conway's methods, such as the Easter calculations.
+
+=head1 FUNCTIONS
+
+=head2 golden( YEAR )
+
+Returns the golden number, 1 to 19, of the year. C<golden> is exported by
+default. Years before 1 work too: C<golden(0)> is 1 and C<golden(-1)> is 19.
+
+=head1 ERRORS
+
+C<golden> croaks if the year is missing or is not an integer.
 
 =head1 SUPPORT
 
@@ -57,6 +76,8 @@ under the License.
  perl
  Date::Easter
  Date::Passover
+
+The source is at L<https://github.com/rbowen/perl-date-time>.
 
 =cut
 

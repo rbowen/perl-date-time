@@ -52,3 +52,10 @@ Revision history for Perl extension Date::Passover.
     - New command line script, bin/passover: prints Purim, Passover,
       Shavuot, Rosh Hashanah, Yom Kippur, Sukkot and Hanukkah for the years
       given.
+
+2.04
+    - Rewrote the documentation: synopsis that runs, the postponement
+      rules, every function, the date object, errors. Date::GoldenNumber
+      1.16 documents its function and its errors. README is now generated
+      from the POD of Date::Passover.
+    - Added a POD test.
