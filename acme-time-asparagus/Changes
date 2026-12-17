@@ -23,3 +23,12 @@ Revision history for Perl extension Acme::Time::Asparagus.
       http://www.sushiclock.com/dimsum.html  This should give you an
       idea how to make a new module for your bird clock, or whatever.
 
+
+1.19  Thu Dec 17 2026
+    - The version now lives in each module ($VERSION) instead of a
+      separate VERSION file. Nothing but Makefile.PL read that file, so
+      it is gone, and Makefile.PL takes the version from
+      lib/Acme/Time/Asparagus.pm.
+    - use strict and use warnings in every module; our instead of use vars.
+    - Makefile.PL: repository and bug tracker metadata, minimum Perl
+      version, Carp in the prerequisites.

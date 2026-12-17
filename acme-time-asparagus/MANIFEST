@@ -3,7 +3,6 @@ Changes
 Makefile.PL
 README
 MANIFEST
-VERSION
 
 lib/Acme/Time/Asparagus.pm
 lib/Acme/Time/Aubergine.pm

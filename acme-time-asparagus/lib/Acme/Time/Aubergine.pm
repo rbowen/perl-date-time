@@ -1,9 +1,12 @@
 package Acme::Time::Aubergine;
 use strict;
+use warnings;
+
+our $VERSION = '1.19';
 
 BEGIN {
     use Exporter();
-    use vars qw (@ISA @EXPORT $times );
+    our (@ISA, @EXPORT, $times);
     use Acme::Time::FooClock;
     @ISA       = qw (Exporter);
     @EXPORT = qw ( veggietime );
