@@ -2,7 +2,7 @@ package Acme::Time::DimSum;
 use strict;
 use warnings;
 
-our $VERSION = '1.20';
+our $VERSION = '1.22';
 
 BEGIN {
     use Exporter();
@@ -10,6 +10,7 @@ BEGIN {
     use Acme::Time::FooClock;
     @ISA       = qw (Exporter);
     @EXPORT = qw ( sushitime );
+    our @EXPORT_OK = qw ( realtime );
 
     $times = [
         'Potsticker',          'Perl Ball',
@@ -57,5 +58,10 @@ sub sushitime {
     return Acme::Time::FooClock::time(shift);
 }    # }}}
 
-'domo arigato';
+# sub realtime {{{
 
+sub realtime {
+    return Acme::Time::FooClock::untime(shift);
+}    # }}}
+
+'domo arigato';

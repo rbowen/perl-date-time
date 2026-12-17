@@ -2,7 +2,7 @@ package Acme::Time::Donut;
 use strict;
 use warnings;
 
-our $VERSION = '1.20';
+our $VERSION = '1.22';
 
 BEGIN {
     use Exporter();
@@ -10,7 +10,8 @@ BEGIN {
     use Acme::Time::FooClock;
 
     @ISA     = qw( Exporter );
-    @EXPORT  = qw( donuttime);
+    @EXPORT = qw ( donuttime );
+    our @EXPORT_OK = qw ( realtime );
 
     $times = [
         'Glazed Donut', 'Chocolate Bar', 'Cinnamon Roll', 'Cheese & Strawberry Danish',
@@ -53,6 +54,12 @@ under the License.
 
 sub donuttime {
     return Acme::Time::FooClock::time(shift);
+}    # }}}
+
+# sub realtime {{{
+
+sub realtime {
+    return Acme::Time::FooClock::untime(shift);
 }    # }}}
 
 'mmmm, donuts';

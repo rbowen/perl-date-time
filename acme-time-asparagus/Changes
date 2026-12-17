@@ -50,3 +50,13 @@ Revision history for Perl extension Acme::Time::Asparagus.
     - A clock module without a list of twelve things croaks.
     - Tests: every minute from 0:00 to 24:00 on all four clocks, checked
       against a second method; every error; test file hygiene.
+
+1.22  Thu Dec 17 2026
+    - New: realtime() turns vegetables back into a time ("Carrot past
+      Onion" is 8:15). Exported on request from each clock module. This
+      was the last item on the ToDo list. The answer uses a twelve-hour
+      face. Running a clock forward and back lands on the nearest five
+      minutes (tested for every minute of the day).
+    - bin/veggietime takes times on the command line, -c to pick the
+      clock (asparagus, aubergine, dimsum, donut) and -r to go backward.
+    - Behavior note: a bare hour such as "5" is now an error. Use "5:00".

@@ -2,7 +2,7 @@ package Acme::Time::FooClock;
 use strict;
 use warnings;
 
-our $VERSION = '1.21';
+our $VERSION = '1.22';
 
 BEGIN {
 }
@@ -164,6 +164,45 @@ sub time {
     else {                # It would be an honor!
         return $times->[ $v - 1 ] . ' past ' . $times->[ $h - 1 ];
     }
+}    # }}}
+
+# sub untime {{{
+
+# The other direction: 'Carrot past Onion' becomes '8:15'. The answer
+# is on a twelve-hour face, so there is no telling morning from evening.
+sub untime {
+    my $phrase = shift;
+    my $times  = _times_for( scalar caller() );
+
+    Carp::croak('A vegetable phrase is required')
+        unless defined $phrase && !ref $phrase;
+
+    my %index;
+    @index{ map { lc } @$times } = ( 0 .. $#$times );
+    my $name = join '|',
+        map { quotemeta } sort { length $b <=> length $a } map { lc } @$times;
+
+    ( my $text = lc $phrase ) =~ s/^\s+|\s+$//g;
+    $text =~ s/\s+/ /g;
+    $text =~ /^($name)(?: (past|before) ($name))?$/
+        or Carp::croak("Cannot understand '$phrase' as a time on this clock");
+    my ( $first, $how, $second ) = ( $1, $2, $3 );
+
+    # Alone, a name is that hour on the dot.
+    return sprintf( '%d:00', $index{$first} + 1 ) unless $how;
+
+    my $minutes = 5 * ( $index{$first} + 1 );
+    my $hour    = $index{$second} + 1;
+    if ( $how eq 'past' ) {
+        Carp::croak("'$phrase' is not a time on this clock: use 'before' after the half hour")
+            if $minutes > 30;
+    }
+    else {
+        Carp::croak("'$phrase' is not a time on this clock: use 'past' up to the half hour")
+            if $minutes <= 30;
+        $hour = $hour == 1 ? 12 : $hour - 1;
+    }
+    return sprintf( '%d:%02d', $hour, $minutes );
 }    # }}}
 
 "Look. It's a cebu!";

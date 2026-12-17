@@ -2,7 +2,7 @@ package Acme::Time::Asparagus;
 use strict;
 use warnings;
 
-our $VERSION = '1.21';
+our $VERSION = '1.22';
 
 BEGIN {
     use Exporter();
@@ -11,6 +11,7 @@ BEGIN {
 
     @ISA       = qw (Exporter Acme::Time::FooClock);
     @EXPORT = qw ( veggietime );
+    our @EXPORT_OK = qw ( realtime );
 
     # Got your own clock with different veggies?
     # See Acme::Time::FooClock for details about making arbitrary
@@ -116,5 +117,10 @@ sub veggietime {
     return Acme::Time::FooClock::time(shift);
 } # }}}
 
-"Look. It's a cebu!";
+# sub realtime {{{
 
+sub realtime {
+    return Acme::Time::FooClock::untime(shift);
+}    # }}}
+
+"Look. It's a cebu!";
