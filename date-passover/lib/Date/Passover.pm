@@ -5,7 +5,7 @@ use Carp;
 use Exporter ();
 use Scalar::Util qw(blessed);
 
-our $VERSION   = '2.00';
+our $VERSION   = '2.01';
 our @ISA       = qw(Exporter);
 our @EXPORT    = qw(passover roshhashanah);
 our @EXPORT_OK = ();
@@ -157,7 +157,7 @@ use overload
   'bool'   => sub { 1 },
   fallback => 1;
 
-our $VERSION = '2.00';
+our $VERSION = '2.01';
 
 sub _from_rd {
     my ( $class, $rd ) = @_;
@@ -175,3 +175,41 @@ sub ical  { sprintf '%04d%02d%02dT000000Z', @{ $_[0] }{qw(year month day)} }
 sub utc_rd_values { ( $_[0]{rd}, 0, 0 ) }
 
 1;
+
+=head1 BUGS
+
+None yet, but I expect I'll take care of that pretty soon.
+
+=head1 SUPPORT
+
+Email the author, or post to the datetime@perl.org mailing list.
+
+=head1 AUTHOR
+
+	Rich Bowen
+	CPAN ID: RBOW
+	rbowen@rcbowen.com
+	http://www.rcbowen.com
+
+=head1 LICENSE
+
+Copyright 2001-2026 Rich Bowen.
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may
+not use this file except in compliance with the License. You may obtain a
+copy of the License in the F<LICENSE> file, or at
+L<https://www.apache.org/licenses/LICENSE-2.0>.
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+License for the specific language governing permissions and limitations
+under the License.
+
+=head1 SEE ALSO
+
+ perl(1)
+ Date::Easter
+ Date::GoldenNumber
+
+=cut

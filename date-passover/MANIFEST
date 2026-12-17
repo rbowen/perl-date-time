@@ -13,5 +13,7 @@ t/04reference.t
 t/05dehiyyot.t
 t/06errors.t
 t/07object.t
+t/08license.t
+t/09test-files.t
 t/data/hebrew-reference.txt
 t/data/README

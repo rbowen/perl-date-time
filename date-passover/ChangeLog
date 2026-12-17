@@ -31,3 +31,11 @@ Revision history for Perl extension Date::Passover.
       $VERSION numbers now.
     - New tests: reference table of 9999 years, postponement rules,
       errors, the date object.
+
+2.01
+    - License is now the Apache License 2.0 (LICENSE, POD, Makefile.PL).
+    - Makefile.PL: MIN_PERL_VERSION, META_MERGE with repository and bug
+      tracker, real PREREQ_PM.
+    - Date::GoldenNumber 1.15: license section.
+    - New tests: license, every test file uses strict, warnings and
+      done_testing and is in MANIFEST, and no CVS keywords.
