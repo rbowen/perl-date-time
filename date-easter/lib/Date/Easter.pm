@@ -27,8 +27,10 @@ use warnings;
 use Carp qw(croak);
 use Exporter 'import';
 
-our @EXPORT  = qw( julian_easter gregorian_easter orthodox_easter easter );
-our $VERSION = '1.24';
+our @EXPORT    = qw( julian_easter gregorian_easter orthodox_easter easter );
+our @EXPORT_OK = ( @EXPORT, qw( moveable_feast moveable_feasts easter_datetime ) );
+our %EXPORT_TAGS = ( all => [@EXPORT_OK] );
+our $VERSION   = '1.25';
 
 =pod
 
@@ -125,6 +127,148 @@ sub orthodox_easter {
 }
 
 #}}}
+
+=head2 moveable_feast
+
+    ( $month, $day ) = moveable_feast( $feast, $year );
+    ( $month, $day ) = moveable_feast( $feast, $year, $calendar );
+
+Returns the month and day of one of the feasts and fasts that are counted
+from Easter. This is not exported by default.
+
+C<$feast> is one of these names, with its distance from Easter Sunday in
+days:
+
+    clean_monday      -48   (the start of Lent in the Orthodox churches)
+    ash_wednesday     -46
+    palm_sunday        -7
+    maundy_thursday    -3
+    good_friday        -2
+    holy_saturday      -1
+    easter              0
+    easter_monday      +1
+    ascension         +39
+    pentecost         +49
+    trinity_sunday    +56
+
+C<$calendar> is C<gregorian> (the default), C<orthodox> or C<julian>. The
+first two give Gregorian dates. C<julian> gives the date on the Julian
+calendar, as C<julian_easter> does. Every name works with every calendar,
+whether or not that church keeps the day: the date is always Easter plus
+the distance.
+
+It croaks on an unknown feast or calendar, and on a bad year.
+
+=cut
+
+my %FEAST = (
+    clean_monday    => -48,
+    ash_wednesday   => -46,
+    palm_sunday     => -7,
+    maundy_thursday => -3,
+    good_friday     => -2,
+    holy_saturday   => -1,
+    easter          => 0,
+    easter_monday   => 1,
+    ascension       => 39,
+    pentecost       => 49,
+    trinity_sunday  => 56,
+);
+my @FEAST_ORDER = sort { $FEAST{$a} <=> $FEAST{$b} } keys %FEAST;
+
+my %CALENDAR = (
+    gregorian => sub { _gregorian_to_jdn( $_[0], gregorian_easter( $_[0] ) ) },
+    orthodox  => sub { _julian_to_jdn( $_[0], julian_easter( $_[0] ) ) },
+    julian    => sub { _julian_to_jdn( $_[0], julian_easter( $_[0] ) ) },
+);
+
+# The date of a day counted from Easter, as (year, month, day), written in
+# the calendar the reader expects: Julian for 'julian', else Gregorian.
+sub _feast_date {
+    my ( $offset, $year, $calendar ) = @_;
+    my $jdn = $CALENDAR{$calendar}->($year) + $offset;
+    my ( $y, $m, $d ) = $calendar eq 'julian' ? _jdn_to_julian($jdn) : _jdn_to_gregorian($jdn);
+    return ( $y, $m, $d );
+}
+
+sub _check_calendar {
+    my $calendar = defined $_[0] ? $_[0] : 'gregorian';
+    croak "Unknown calendar '$calendar' (use gregorian, orthodox or julian)"
+      unless exists $CALENDAR{$calendar};
+    return $calendar;
+}
+
+sub moveable_feast {
+    my ( $feast, $year, $calendar ) = @_;
+    croak "Feast is required" unless defined $feast;
+    croak "Unknown feast '$feast'" unless exists $FEAST{$feast};
+    _check_year($year);
+    $calendar = _check_calendar($calendar);
+    my ( $y, $m, $d ) = _feast_date( $FEAST{$feast}, $year, $calendar );
+    croak "$feast for year $year falls in year $y" if $y != $year;
+    return ( $m, $d );
+}
+
+=head2 moveable_feasts
+
+    @feasts = moveable_feasts( $year );
+    @feasts = moveable_feasts( $year, $calendar );
+    for my $feast (@feasts) {
+        my ( $name, $month, $day ) = @$feast;
+        ...
+    }
+
+Returns every feast that C<moveable_feast> knows, as a list of
+C<[ $name, $month, $day ]>, in calendar order. This is not exported by
+default.
+
+=cut
+
+sub moveable_feasts {
+    my ( $year, $calendar ) = @_;
+    return map { [ $_, moveable_feast( $_, $year, $calendar ) ] } @FEAST_ORDER;
+}
+
+=head2 easter_datetime
+
+    $dt = easter_datetime( $year );
+    $dt = easter_datetime( $year, feast => 'good_friday', calendar => 'orthodox' );
+    $dt = easter_datetime( $datetime_object );
+
+Returns a L<DateTime> object for Easter (or another feast) at midnight,
+in the Gregorian calendar. This is not exported by default. L<DateTime>
+is loaded only when you call this function, so Date::Easter does not need
+it otherwise.
+
+The first argument is a year, or any object with a C<year> method (a
+DateTime, for example), in which case that object's year is used. The
+options are C<feast> (default C<easter>), C<calendar> (default
+C<gregorian>) and C<time_zone> (default C<floating>).
+
+DateTime has no Julian calendar, so C<julian> gives the same day as
+C<orthodox>: the Gregorian date of the Julian Easter.
+
+=cut
+
+sub easter_datetime {
+    my ( $year, %opt ) = @_;
+    $year = $year->year if ref $year && eval { $year->can('year') };
+    my $feast    = defined $opt{feast} ? $opt{feast} : 'easter';
+    my $calendar = _check_calendar( $opt{calendar} );
+    croak "Unknown feast '$feast'" unless exists $FEAST{$feast};
+    _check_year($year);
+    eval { require DateTime; 1 } or croak "easter_datetime needs the DateTime module";
+
+    # DateTime is always Gregorian, so a Julian date is read as the
+    # Gregorian date of the same day.
+    my ( $y, $m, $d ) = _jdn_to_gregorian( $CALENDAR{$calendar}->($year) + $FEAST{$feast} );
+    return DateTime->new(
+        year      => $y,
+        month     => $m,
+        day       => $d,
+        time_zone => defined $opt{time_zone} ? $opt{time_zone} : 'floating',
+    );
+}
 
 # Croak unless the year is a whole number from 1 to MAX_YEAR.
 use constant MAX_YEAR => 1_000_000_000;

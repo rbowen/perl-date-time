@@ -1,5 +1,15 @@
 Revision history for Perl extension Date::Easter.
 
+1.25  2026-12-17
+	- New moveable_feast and moveable_feasts: Clean Monday, Ash
+	  Wednesday, Palm Sunday, Maundy Thursday, Good Friday, Holy
+	  Saturday, Easter Monday, Ascension, Pentecost and Trinity Sunday,
+	  for the gregorian, orthodox or julian calendar.
+	- New easter_datetime returns a DateTime object for Easter or any
+	  of those feasts. DateTime is loaded only when it is called.
+	- The new functions are in @EXPORT_OK (and the :all tag). The
+	  default exports have not changed.
+
 1.24  2026-12-17
 	- Bad years now croak with a clear message: missing, zero, negative,
 	  fractional, non-numeric, and larger than 1,000,000,000. Before, a

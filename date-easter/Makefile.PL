@@ -19,6 +19,9 @@ WriteMakefile(
     'EXE_FILES'  => ['bin/easter'],
     'META_MERGE' => {
         'meta-spec' => { version => 2 },
+        prereqs     => {
+            runtime => { recommends => { 'DateTime' => 0 } },
+        },
         resources   => {
             repository => {
                 type => 'git',
