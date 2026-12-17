@@ -1,5 +1,14 @@
 Revision history for Perl extension Date::Easter.
 
+1.26  2026-12-17
+	- bin/easter rewritten. It still prints the same text for "easter"
+	  and "easter 1983". New: several years at once, --calendar
+	  (gregorian, orthodox or julian), --iso, --feasts, --help and
+	  --version. Bad years go to standard error with exit status 1
+	  (before, "easter 0" quietly meant this year, and "easter abc" died
+	  with a Perl error).
+	- The script uses strict and warnings and has its own POD.
+
 1.25  2026-12-17
 	- New moveable_feast and moveable_feasts: Clean Monday, Ash
 	  Wednesday, Palm Sunday, Maundy Thursday, Good Friday, Holy

@@ -14,6 +14,7 @@ t/05algorithms.t
 t/06input.t
 t/07feasts.t
 t/08datetime.t
+t/09script.t
 t/90license.t
 t/91test-files.t
 t/data/easter-reference.txt
