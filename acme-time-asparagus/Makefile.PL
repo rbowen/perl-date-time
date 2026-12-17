@@ -13,6 +13,7 @@ WriteMakefile(
         'Exporter'   => 0,
         'Test::More' => 0,
     },
+    LICENSE          => 'apache_2_0',
     EXE_FILES  => [qw(bin/veggietime)],
     META_MERGE => {
         'meta-spec' => { version => 2 },

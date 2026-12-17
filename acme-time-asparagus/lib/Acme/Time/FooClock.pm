@@ -2,7 +2,7 @@ package Acme::Time::FooClock;
 use strict;
 use warnings;
 
-our $VERSION = '1.19';
+our $VERSION = '1.20';
 
 BEGIN {
 }
@@ -64,14 +64,20 @@ You're kidding, right? Stop being so silly!
 Kudos to Kate L Pugh for submitting a patch, and demonstrating that
 there are other people in the world as silly as I am.
 
-=head1 COPYRIGHT
+=head1 LICENSE
 
-Copyright (c) 2010 Rich Bowen. All rights reserved.
-This program is free software; you can redistribute
-it and/or modify it under the same terms as Perl itself.
+Copyright 2002-2026 Rich Bowen.
 
-The full text of the license can be found in the
-LICENSE file included with this module.
+Licensed under the Apache License, Version 2.0 (the "License"); you may
+not use this file except in compliance with the License. You may obtain a
+copy of the License in the F<LICENSE> file, or at
+L<https://www.apache.org/licenses/LICENSE-2.0>.
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+License for the specific language governing permissions and limitations
+under the License.
 
 =head1 veggietime
 

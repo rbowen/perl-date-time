@@ -18,3 +18,5 @@ t/05_donut.t
 
 bin/veggietime
 
+t/10_license.t
+t/11_no_cvs_keywords.t
