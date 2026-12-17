@@ -1,17 +1,15 @@
-#$Header: /cvsroot/date-passover/lib/Date/GoldenNumber.pm,v 1.1 2001/08/05 11:52:46 rbowen Exp $
 package Date::GoldenNumber;
 use strict;
+use warnings;
+use Carp;
+use Exporter ();
 
-BEGIN {
-	use Exporter ();
-	use vars qw ($VERSION @ISA @EXPORT @EXPORT_OK %EXPORT_TAGS);
-	$VERSION     = (qw'$Revision')[1];
-	@ISA         = qw (Exporter);
-	#Give a hoot don't pollute, do not export more than needed by default
-	@EXPORT      = qw (golden);
-	@EXPORT_OK   = qw ();
-	%EXPORT_TAGS = ();
-}
+our $VERSION     = '1.14';
+our @ISA         = qw(Exporter);
+# Give a hoot don't pollute, do not export more than needed by default
+our @EXPORT      = qw(golden);
+our @EXPORT_OK   = ();
+our %EXPORT_TAGS = ();
 
 =head1 NAME
 
@@ -58,6 +56,9 @@ LICENSE file included with this module.
 
 sub golden {
     my $year = shift;
+    croak "golden: a year is required" unless defined $year;
+    croak "golden: year '$year' is not an integer"
+      unless $year =~ /\A[+-]?\d+\z/;
     my $g = ( $year % 19 ) + 1;
     return $g;
 }

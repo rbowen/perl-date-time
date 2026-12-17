@@ -1,20 +1,15 @@
-#$Header: /cvsroot/date-passover/lib/Date/Passover.pm,v 1.10 2002/08/30 00:06:51 rbowen Exp $
 package Date::Passover;
-use Date::GoldenNumber;
-use Date::DayOfWeek;
-use Date::ICal;
-use Carp;
 use strict;
+use warnings;
+use Carp;
+use Exporter ();
+use Scalar::Util qw(blessed);
 
-BEGIN {
-	use Exporter ();
-	use vars qw ($VERSION @ISA @EXPORT @EXPORT_OK %EXPORT_TAGS);
-	$VERSION     = '1.13';
-	@ISA         = qw (Exporter);
-	@EXPORT      = qw (passover roshhashanah);
-	@EXPORT_OK   = qw ();
-	%EXPORT_TAGS = ();
-}
+our $VERSION   = '2.00';
+our @ISA       = qw(Exporter);
+our @EXPORT    = qw(passover roshhashanah);
+our @EXPORT_OK = ();
+our %EXPORT_TAGS = ();
 
 =head1 NAME
 
@@ -25,114 +20,158 @@ Date::Passover - When is Passover? When is Rosh Hashanah?
   use Date::Passover;
 
   ($month, $day ) = roshhashanah( 1997 );
-  $date_ical_obj = roshhashahah( 1997 );
+  $date_obj = roshhashanah( 1997 );
 
   ( $month, $day ) = passover( 1997 );
-  $date_ical_obj = passover( 1997 );
+  $date_obj = passover( 1997 );
 
 =head1 DESCRIPTION
 
 Calculate the date of Passover or Rosh Hashanah for any given year.
 
-=head1 BUGS
+=cut
 
-None yet, but I expect I'll take care of that pretty soon.
+# The Hebrew calendar, by arithmetic. This is the method from Dershowitz
+# and Reingold's "Calendrical Calculations", using integers only.
+#
+# Day numbers are R.D. (Rata Die) numbers: day 1 is 1 January of the year
+# 1 in the proleptic Gregorian calendar, and day N mod 7 is the weekday
+# with 0 for Sunday.
+my $HEBREW_EPOCH = -1373427;    # Tishri 1 of Hebrew year 1
 
-=head1 SUPPORT
+# Days from the Hebrew epoch to the molad of Tishri of a Hebrew year, with
+# two of the four postponement rules (dehiyyot) applied: molad zaken
+# (a molad at or after noon moves the new year a day), and the rule that
+# the new year may not fall on Sunday, Wednesday or Friday (lo ADU rosh).
+# GaTaRaD and BeTUTeKaPoT are handled in _new_year.
+sub _elapsed_days {
+    my $hyear  = shift;
+    my $months = int( ( 235 * $hyear - 234 ) / 19 );
+    my $parts  = 12084 + 13753 * $months;
+    my $days   = 29 * $months + int( $parts / 25920 );
+    $days++ if ( 3 * ( $days + 1 ) ) % 7 < 3;
+    return $days;
+}
 
-Email the author, or post to the datetime@perl.org mailing list.
+# R.D. of Rosh Hashanah (Tishri 1) of a Hebrew year.
+sub _new_year {
+    my $hyear = shift;
+    my $ny0   = _elapsed_days( $hyear - 1 );
+    my $ny1   = _elapsed_days($hyear);
+    my $ny2   = _elapsed_days( $hyear + 1 );
 
-=head1 AUTHOR
+    # BeTUTeKaPoT: a year may not be 356 days; GaTaRaD: the year before
+    # may not be 382 days.
+    my $delay = 0;
+    if    ( $ny2 - $ny1 == 356 ) { $delay = 2 }
+    elsif ( $ny1 - $ny0 == 382 ) { $delay = 1 }
+    return $HEBREW_EPOCH + $ny1 + $delay;
+}
 
-	Rich Bowen
-	CPAN ID: RBOW
-	rbowen@rcbowen.com
-	http://www.rcbowen.com
+# R.D. of Rosh Hashanah in a Gregorian year. Rosh Hashanah in Gregorian
+# year Y begins Hebrew year Y + 3761.
+sub _roshhashanah_rd { _new_year( $_[0] + 3761 ) }
 
-=head1 COPYRIGHT
+# Passover (15 Nisan) is always 163 days before the Rosh Hashanah that
+# falls in the same Gregorian year.
+sub _passover_rd { _roshhashanah_rd( $_[0] ) - 163 }
 
-Copyright (c) 2001 Rich Bowen. All rights reserved.
-This program is free software; you can redistribute
-it and/or modify it under the same terms as Perl itself.
+# R.D. to Gregorian (year, month, day), valid for R.D. > -305.
+sub _rd_to_gregorian {
+    my $z   = shift() + 719468 - 719163;
+    my $era = int( $z / 146097 );
+    my $doe = $z - $era * 146097;
+    my $yoe = int( ( $doe - int( $doe / 1460 ) + int( $doe / 36524 )
+                     - int( $doe / 146096 ) ) / 365 );
+    my $y   = $yoe + $era * 400;
+    my $doy = $doe - ( 365 * $yoe + int( $yoe / 4 ) - int( $yoe / 100 ) );
+    my $mp  = int( ( 5 * $doy + 2 ) / 153 );
+    my $d   = $doy - int( ( 153 * $mp + 2 ) / 5 ) + 1;
+    my $m   = $mp < 10 ? $mp + 3 : $mp - 9;
+    $y++ if $m <= 2;
+    return ( $y, $m, $d );
+}
 
-The full text of the license can be found in the
-LICENSE file included with this module.
+my ( $MIN_YEAR, $MAX_YEAR ) = ( 1, 9999 );
 
-=head1 SEE ALSO
+# Accept a plain year, or any object with a year method (a DateTime, for
+# instance, or one of these dates). Croak on anything else.
+sub _year_arg {
+    my ( $sub, @args ) = @_;
+    croak "$sub: a year is required" unless @args && defined $args[0];
+    my $year = $args[0];
+    $year = $year->year if blessed($year) && $year->can('year');
+    croak "$sub: year '$year' is not an integer"
+      unless $year =~ /\A[+-]?\d+\z/;
+    $year += 0;
+    croak "$sub: year $year is out of range ($MIN_YEAR to $MAX_YEAR)"
+      if $year < $MIN_YEAR || $year > $MAX_YEAR;
+    return $year;
+}
 
- perl(1)
- Date::ICal
- Date::Easter
- Date::DayOfWeek
+sub _result {
+    my $rd = shift;
+    return Date::Passover::Day->_from_rd($rd) unless wantarray;
+    my ( undef, $month, $day ) = _rd_to_gregorian($rd);
+    return ( $month, $day );
+}
+
+=head1 FUNCTIONS
+
+=head2 passover( YEAR )
+
+In list context, returns the month and day of the first day of Passover
+(15 Nisan) in the given Gregorian year. In scalar context returns a
+L</Date::Passover::Day> object.
 
 =cut
 
 sub passover {
-    my $year = shift;
-    my $date = roshhashanah($year);
-
-    my $m;
-    if ($date->month == 9) {
-        $m = $date->day;
-    } else {
-        $m = 30 + $date->day;
-    }
-
-    my $passover = Date::ICal->new( month=>3, day=>21, year =>$year );
-    $passover ->add( day => $m );
-
-
-    if (wantarray) {
-        return ($passover->month, $passover->day);
-    } else {
-        return $passover;
-    }
+    my $year = _year_arg( 'passover', @_ );
+    return _result( _passover_rd($year) );
 }
 
-sub roshhashanah{
-    my $year = shift;
+=head2 roshhashanah( YEAR )
 
-    # For the moment, we are limited to 1900 - 2099
-    if ( $year < 1900 || $year > 2099 ) {
-        carp "Can't calculate Rosh Hashanah for dates before 1900 or
-        after 2099. Please check back in a version or two";
-    }
-    
-    my $g = golden( $year );
-    my $y = $year - 1900;
+In list context, returns the month and day of Rosh Hashanah (1 Tishri,
+the first day of the Hebrew year) in the given Gregorian year. In scalar
+context returns a L</Date::Passover::Day> object.
 
-    my $day = 6.057778996 + 1.554241797*((12 * $g )%19) + 0.25*($y%4)
-        - 0.003177794*$y;
+=cut
 
-    # Do we have to postpone?
-    # Warning: Many magic numbers
-    my $dow = dayofweek( $day, 9, $year );
-    if ( $dow == 0 || $dow == 3 || $dow == 5 ) {
-        $day ++;
-    } elsif ( ( $dow == 1 ) && ( ($day - (int($day))) >= 23269/25920 )
-        && ( ( (12 * $g )%19 ) > 11 ) ) {
-        $day ++;
-    } elsif ( ( $dow == 2 ) && ( $day - (int($day)) >= 1367/2160 )
-        && ( ( (12*$g) % 19) > 6 )) {
-        $day += 2;
-    }
-
-    $day = int($day);
-    my $month = 9;
-    if ( $day > 30 ) {
-        $day -= 30;
-        $month++;
-    }
-
-    if (wantarray) {
-        return ( $month, int($day) );
-    } else {
-        return Date::ICal->new( month => $month, day => $day, year =>
-            $year);
-    }
+sub roshhashanah {
+    my $year = _year_arg( 'roshhashanah', @_ );
+    return _result( _roshhashanah_rd($year) );
 }
 
+package Date::Passover::Day;
+use strict;
+use warnings;
+use Carp;
+
+use overload
+  '""'     => sub { $_[0]->ymd },
+  '<=>'    => sub { my ( $a, $b, $swap ) = @_;
+                    my $r = $a->{rd} <=> ( ref $b ? $b->{rd} : $b );
+                    return $swap ? -$r : $r },
+  'bool'   => sub { 1 },
+  fallback => 1;
+
+our $VERSION = '2.00';
+
+sub _from_rd {
+    my ( $class, $rd ) = @_;
+    my ( $y, $m, $d ) = Date::Passover::_rd_to_gregorian($rd);
+    return bless { rd => $rd, year => $y, month => $m, day => $d }, $class;
+}
+
+sub year  { $_[0]{year} }
+sub month { $_[0]{month} }
+sub day   { $_[0]{day} }
+sub rd    { $_[0]{rd} }
+sub dow   { $_[0]{rd} % 7 }
+sub ymd   { sprintf '%04d-%02d-%02d', @{ $_[0] }{qw(year month day)} }
+sub ical  { sprintf '%04d%02d%02dT000000Z', @{ $_[0] }{qw(year month day)} }
+sub utc_rd_values { ( $_[0]{rd}, 0, 0 ) }
 
 1;
-
-

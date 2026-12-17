@@ -7,8 +7,9 @@ WriteMakefile(
     AUTHOR       => 'Rich Bowen (rbowen@rcbowen.com)',
     ABSTRACT     => 'When is Passover',
     PREREQ_PM    => {
-        Date::ICal => 0,
         Test::More => 0,
-        Date::DayOfWeek => 0,
+        Carp => 0,
+        Exporter => 0,
+        Scalar::Util => 0,
         },
 );
