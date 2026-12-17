@@ -55,7 +55,7 @@ use Exporter 'import';
 our @EXPORT    = qw( julian_easter gregorian_easter orthodox_easter easter );
 our @EXPORT_OK = ( @EXPORT, qw( moveable_feast moveable_feasts easter_datetime ) );
 our %EXPORT_TAGS = ( all => [@EXPORT_OK] );
-our $VERSION   = '1.28';
+our $VERSION   = '1.29';
 
 =pod
 

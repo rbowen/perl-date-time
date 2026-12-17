@@ -1,5 +1,9 @@
 Revision history for Perl extension Date::Easter.
 
+1.29  2026-12-17
+	- The repository and bug tracker links point at the new
+	  rbowen/date-easter repository.
+
 1.28  2026-12-17
 	- The copyright starts in 2000, the year of the first CPAN release,
 	  not 2003.

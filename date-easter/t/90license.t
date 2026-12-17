@@ -23,9 +23,9 @@ unlike( $pm, qr/Artistic|same terms as Perl/i, 'the module has no Perl license t
 
 like( slurp('Makefile.PL'), qr/'LICENSE'\s*=>\s*'apache_2_0'/,
     'Makefile.PL declares apache_2_0' );
-like( slurp('Makefile.PL'), qr{github\.com/rbowen/perl-date-time\.git},
+like( slurp('Makefile.PL'), qr{github\.com/rbowen/date-easter\.git},
     'Makefile.PL names the git repository' );
-like( slurp('Makefile.PL'), qr{github\.com/rbowen/perl-date-time/issues},
+like( slurp('Makefile.PL'), qr{github\.com/rbowen/date-easter/issues},
     'Makefile.PL names the issue tracker' );
 
 done_testing();
