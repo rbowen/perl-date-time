@@ -39,3 +39,11 @@ Revision history for Perl extension Date::Passover.
     - Date::GoldenNumber 1.15: license section.
     - New tests: license, every test file uses strict, warnings and
       done_testing and is in MANIFEST, and no CVS keywords.
+
+2.02
+    - New functions, exported on request or with :all: yomkippur, sukkot,
+      purim, shavuot, hanukkah. All checked against convertdate for years
+      1 to 9999.
+    - Date::Passover::Day has a datetime method that returns a DateTime
+      object. DateTime is loaded only when you call it. A DateTime (or
+      anything with a year method) can be passed in place of the year.

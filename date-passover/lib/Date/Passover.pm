@@ -5,11 +5,11 @@ use Carp;
 use Exporter ();
 use Scalar::Util qw(blessed);
 
-our $VERSION   = '2.01';
+our $VERSION   = '2.02';
 our @ISA       = qw(Exporter);
 our @EXPORT    = qw(passover roshhashanah);
-our @EXPORT_OK = ();
-our %EXPORT_TAGS = ();
+our @EXPORT_OK = qw(yomkippur sukkot purim shavuot hanukkah);
+our %EXPORT_TAGS = ( all => [ @EXPORT, @EXPORT_OK ] );
 
 =head1 NAME
 
@@ -144,6 +144,71 @@ sub roshhashanah {
     return _result( _roshhashanah_rd($year) );
 }
 
+=head2 yomkippur( YEAR )
+
+Yom Kippur (10 Tishri), nine days after Rosh Hashanah in the same year.
+Not exported by default.
+
+=cut
+
+sub yomkippur {
+    my $year = _year_arg( 'yomkippur', @_ );
+    return _result( _roshhashanah_rd($year) + 9 );
+}
+
+=head2 sukkot( YEAR )
+
+The first day of Sukkot (15 Tishri), fourteen days after Rosh Hashanah in
+the same year. Not exported by default.
+
+=cut
+
+sub sukkot {
+    my $year = _year_arg( 'sukkot', @_ );
+    return _result( _roshhashanah_rd($year) + 14 );
+}
+
+=head2 purim( YEAR )
+
+Purim (14 Adar, or 14 Adar II in a leap year), thirty days before Passover.
+Not exported by default.
+
+=cut
+
+sub purim {
+    my $year = _year_arg( 'purim', @_ );
+    return _result( _passover_rd($year) - 30 );
+}
+
+=head2 shavuot( YEAR )
+
+The first day of Shavuot (6 Sivan), fifty days after the first day of
+Passover. Not exported by default.
+
+=cut
+
+sub shavuot {
+    my $year = _year_arg( 'shavuot', @_ );
+    return _result( _passover_rd($year) + 50 );
+}
+
+=head2 hanukkah( YEAR )
+
+The first day of Hanukkah (25 Kislev), which falls in November or December
+of the given Gregorian year. Kislev starts 30 days after Rosh Hashanah,
+plus one more when Heshvan has 30 days (in a year of 355 or 385 days).
+Not exported by default.
+
+=cut
+
+sub hanukkah {
+    my $year   = _year_arg( 'hanukkah', @_ );
+    my $rh     = _roshhashanah_rd($year);
+    my $length = _new_year( $year + 3762 ) - $rh;
+    my $heshvan = $length % 10 == 5 ? 30 : 29;
+    return _result( $rh + 30 + $heshvan + 24 );
+}
+
 package Date::Passover::Day;
 use strict;
 use warnings;
@@ -157,7 +222,7 @@ use overload
   'bool'   => sub { 1 },
   fallback => 1;
 
-our $VERSION = '2.01';
+our $VERSION = '2.02';
 
 sub _from_rd {
     my ( $class, $rd ) = @_;
@@ -173,6 +238,16 @@ sub dow   { $_[0]{rd} % 7 }
 sub ymd   { sprintf '%04d-%02d-%02d', @{ $_[0] }{qw(year month day)} }
 sub ical  { sprintf '%04d%02d%02dT000000Z', @{ $_[0] }{qw(year month day)} }
 sub utc_rd_values { ( $_[0]{rd}, 0, 0 ) }
+
+# A DateTime object for this day (a floating date). DateTime is loaded
+# only when you ask for it, so it is not a prerequisite.
+sub datetime {
+    my $self = shift;
+    require DateTime;
+    return DateTime->new(
+        year => $self->{year}, month => $self->{month}, day => $self->{day},
+    );
+}
 
 1;
 
