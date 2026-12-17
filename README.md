@@ -18,7 +18,10 @@ to match its CPAN name.
 
 ## What each one does
 
-- **Date::Easter** - Easter for any year: Western, Orthodox and Julian.
+- **Date::Easter** - Easter for any year: Western, Orthodox and Julian,
+  and the moveable feasts that follow from it, from Clean Monday and Ash
+  Wednesday to Pentecost and Trinity Sunday. Comes with an `easter`
+  command.
 - **Date::Passover** - Passover, Rosh Hashanah and the holidays that
   follow from them. Also Date::GoldenNumber, the golden number used in
   John Conway's date calculations. Comes with a `passover` command.
