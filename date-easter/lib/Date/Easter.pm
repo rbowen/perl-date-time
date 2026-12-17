@@ -7,10 +7,15 @@ Date::Easter - Calculates Easter for any given year
 =head1 SYNOPSIS
 
   use Date::Easter;
-  ($month, $day) = julian_easter(1752);
-  ($month, $day) = easter(1753);
-  ($month, $day) = gregorian_easter(1753);
-  ($month, $day) = orthodox_easter(1823);
+  ($month, $day) = julian_easter(1752);       # (3, 29)
+  ($month, $day) = easter(1753);              # (4, 22)
+  ($month, $day) = gregorian_easter(1753);    # (4, 22)
+  ($month, $day) = orthodox_easter(1823);     # (5, 4)
+
+  use Date::Easter qw(moveable_feast moveable_feasts easter_datetime);
+  ($month, $day) = moveable_feast('good_friday', 2026);    # (4, 3)
+  ($month, $day) = moveable_feast('pentecost', 2026, 'orthodox');    # (5, 31)
+  $dt = easter_datetime(2026);                # DateTime for 2026-04-05
 
 =head1 DESCRIPTION
 
@@ -19,6 +24,26 @@ Calculates Easter for a given year.
 easter() is, for the moment, an alias to gregorian_easter(), since
 that's what most people use now. The thought was to somehow know which of the
 other methods to call, that that proved to be rather sticky.
+
+There are three Easters. Western churches use the Gregorian calendar.
+Orthodox churches find Easter in the Julian calendar, which is now 13
+days behind the Gregorian calendar (14 days from March 1, 2100). The
+functions here return the date on the calendar named, except that
+C<orthodox_easter> gives the Gregorian date of the Orthodox Easter, which
+is the date you will see on a wall calendar. C<julian_easter> gives the
+Julian date of the same day, so for any year C<julian_easter> and
+C<orthodox_easter> are the same day, written in two calendars.
+
+Every function takes a year from 1 to 1,000,000,000. Years before 1583
+use the calendar as if it had always existed ("proleptic"), so
+C<gregorian_easter(1500)> says when Easter would have been if the Gregorian
+calendar had been in use. Nobody used it: it began in 1582.
+
+Easter is always a Sunday, between March 22 and April 25 in the Gregorian
+calendar, and between March 22 and April 25 in the Julian calendar.
+
+A year that is missing, not a whole number, below 1, or too large is an
+error, and the functions C<croak>. See L</ERRORS>.
 
 =cut
 
@@ -30,7 +55,7 @@ use Exporter 'import';
 our @EXPORT    = qw( julian_easter gregorian_easter orthodox_easter easter );
 our @EXPORT_OK = ( @EXPORT, qw( moveable_feast moveable_feasts easter_datetime ) );
 our %EXPORT_TAGS = ( all => [@EXPORT_OK] );
-our $VERSION   = '1.26';
+our $VERSION   = '1.27';
 
 =pod
 
@@ -41,6 +66,8 @@ Date::Easter provides the following functions:
     ( $month, $day ) = julian_easter( $year );
 
 Returns the month and day of easter in the given year, in the Julian
+calendar. The date is a Julian date: C<julian_easter(2026)> is (3, 30),
+March 30 on the Julian calendar, which is April 12 on a Gregorian wall
 calendar.
 
 =cut
@@ -64,6 +91,9 @@ sub julian_easter {
 
 Returns the month and day of easter in the given year, in the
 Gregorian calendar, which is what most of the world uses.
+
+In scalar context it returns the day, because that is the last item
+of the list.
 
 =cut
 
@@ -101,10 +131,24 @@ sub easter { return gregorian_easter(@_); }
     ( $month, $day ) = orthodox_easter( $year );
 
 Returns the month and day of easter in the given year, in the
-Orthodox calendar.
+Orthodox calendar. The date is the Gregorian date of the Orthodox
+Easter, so C<orthodox_easter(2026)> is (4, 12).
+
+The Orthodox churches find Easter in the Julian calendar. This function
+works that out and then converts the date to the Gregorian calendar. The
+gap between the calendars is 13 days from 1900 through 2099 and 14 days
+from 2100, so the Orthodox Easter moves later in the Gregorian calendar
+as the centuries go by: in 2100 it falls on May 2.
 
 From code by Pascalis Ligdas, based on original code by
-Apostolos Syropoulos
+Apostolos Syropoulos. Peter Kankowski supplied fixes in 2015. The date
+now comes from C<julian_easter> and a Julian Day Number conversion, so it
+works in any year, with no help from the system clock.
+
+The calendars drift apart by about 3 days every 400 years. After about
+the year 33,000 the Gregorian date of the Orthodox Easter falls in the
+following year, which a month and a day cannot say, so
+C<orthodox_easter> croaks for those years.
 
 =cut
 
@@ -155,9 +199,11 @@ C<$calendar> is C<gregorian> (the default), C<orthodox> or C<julian>. The
 first two give Gregorian dates. C<julian> gives the date on the Julian
 calendar, as C<julian_easter> does. Every name works with every calendar,
 whether or not that church keeps the day: the date is always Easter plus
-the distance.
+the distance. (Ash Wednesday in the Orthodox calendar is not observed, for
+example. Orthodox Lent begins on Clean Monday.)
 
-It croaks on an unknown feast or calendar, and on a bad year.
+It croaks on an unknown feast or calendar, on a bad year, and when the
+feast would fall in another year (Orthodox, after about the year 33,000).
 
 =cut
 
@@ -327,6 +373,53 @@ sub _jdn_to_julian    { return _from_jdn( $_[0], 0 ) }
 
 1;
 
+=head1 ERRORS
+
+All of these C<croak>, so the message names the line of your program
+that made the call.
+
+=over 4
+
+=item Year is required
+
+No year, or C<undef>.
+
+=item Year must be a positive whole number, not '...'
+
+The year is zero, negative, fractional, empty, has spaces or an exponent
+(C<'1e3'>), or is text. A leading plus sign and leading zeros are fine.
+There is no year 0 in the Julian or Gregorian calendars. Easter was not
+yet kept in the earlier years that a negative number would mean.
+
+=item Year ... is too large (the limit is 1000000000)
+
+Years above a billion are refused, so the integer arithmetic stays exact.
+
+=item Orthodox Easter for year ... falls in Gregorian year ...
+
+See C<orthodox_easter>.
+
+=item Unknown feast '...', Unknown calendar '...', Feast is required
+
+From C<moveable_feast>, C<moveable_feasts> and C<easter_datetime>.
+
+=item easter_datetime needs the DateTime module
+
+DateTime is not installed.
+
+=item ... for year ... falls in year ...
+
+A feast from C<moveable_feast> would land in a different year (Orthodox,
+after about the year 33,000).
+
+=back
+
+=head1 EXPORTS
+
+By default: C<julian_easter>, C<gregorian_easter>, C<orthodox_easter> and
+C<easter>. On request, or all at once with C<:all>: C<moveable_feast>,
+C<moveable_feasts> and C<easter_datetime>.
+
 =head1 AUTHOR
 
 Rich Bowen <rbowen@rcbowen.com>
@@ -338,15 +431,6 @@ calendar vary greatly, it's hard to figure out when to use
 which method. Perhaps some sort of locale checking would be
 cool?
 
-I need to test the Julian easter calculations, but I'm a little
-confused as to the difference between the Orthodox Easter and the
-Julian Easter. I need to read some more.
-
-The use of localtime and timelocal locks us into the epoch, which is a
-rather silly limitation. Need to move to Date::DayOfWeek or other
-module to calculate the day of the week. This should immediately make
-the module usable back to the beginning of celebration of Easter.
-
 =head1 Other Comments
 
 Yes, Date::Manip already has code in it to do this. But Date::Manip
@@ -355,20 +439,28 @@ smaller, and did not need all that other stuff. And I have a real
 interest in date calculations, so I thought this would be fun.
 Date::Manip is a very cool module. I use it myself.
 
-See also http://www.pauahtun.org/CalendarFAQ/cal/node3.html
+See also L<https://www.tondering.dk/claus/cal/easter.php>
 for more details on calculating Easter.
 
 And many thanks to Simon Cozens who provided me with the code for the
 orthodox_easter function.
 
-The tests are taken from a table at
-http://www.chariot.net.au/~gmarts/eastcalc.htm
+The tests check every year from 1 to 8999 against python-dateutil and the
+Julian Day formulas of Jean Meeus, and many years against ncal(1) from
+BSD and macOS. An older table at
+L<http://www.chariot.net.au/~gmarts/eastcalc.htm> supplied the first
+tests.
 
 The script 'easter' is just a simple way to find out when easter falls
 in a given year. Type 'easter' to find easter for this year, and 'easter
-1983' to find when easter falls in 1983.
+1983' to find when easter falls in 1983. It also takes several years,
+C<--calendar gregorian|orthodox|julian>, C<--iso> and C<--feasts>.
+Type C<easter --help> for the list.
 
+=head1 SEE ALSO
 
+L<DateTime>, L<Date::Manip>, L<Date::Calc>, the C<ncal> command, and
+L<bin/easter>.
 
 =head1 LICENSE
 

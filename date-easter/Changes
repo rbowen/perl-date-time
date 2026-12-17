@@ -1,5 +1,12 @@
 Revision history for Perl extension Date::Easter.
 
+1.27  2026-12-17
+	- Documentation rewritten: SYNOPSIS examples checked by running
+	  them, the three Easters explained, every function, every error,
+	  exports, and SEE ALSO. Removed the "To Do" items that are done
+	  (the localtime limit, testing the Julian dates) and the dead
+	  link to the Calendar FAQ. README regenerated from the POD.
+
 1.26  2026-12-17
 	- bin/easter rewritten. It still prints the same text for "easter"
 	  and "easter 1983". New: several years at once, --calendar
