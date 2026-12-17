@@ -1,4 +1,3 @@
-# $Header: /cvsroot/date-easter/lib/Date/Easter.pm,v 1.15 2003/04/21 03:23:29 rbowen Exp $
 package Date::Easter;
 
 =head1 NAME
@@ -24,13 +23,12 @@ other methods to call, that that proved to be rather sticky.
 =cut
 
 use strict;
-use vars qw($VERSION @ISA @EXPORT);
+use warnings;
 use Time::Local;
-require Exporter;
+use Exporter 'import';
 
-@ISA     = qw( Exporter );
-@EXPORT  = qw( julian_easter gregorian_easter orthodox_easter easter );
-$VERSION = '1.22';
+our @EXPORT  = qw( julian_easter gregorian_easter orthodox_easter easter );
+our $VERSION = '1.23';
 
 =pod
 
@@ -191,3 +189,20 @@ in a given year. Type 'easter' to find easter for this year, and 'easter
 1983' to find when easter falls in 1983.
 
 
+
+=head1 LICENSE
+
+Copyright 2003-2026 Rich Bowen.
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may
+not use this file except in compliance with the License. You may obtain a
+copy of the License in the F<LICENSE> file, or at
+L<https://www.apache.org/licenses/LICENSE-2.0>.
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+License for the specific language governing permissions and limitations
+under the License.
+
+=cut

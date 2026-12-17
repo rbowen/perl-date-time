@@ -1,0 +1,9 @@
+Revision history for Perl extension Date::Easter.
+
+1.23  2026-12-17
+	- License changed to the Apache License, Version 2.0.
+	- use strict and warnings; use our instead of use vars.
+	- Removed the CVS $Header$ keyword.
+	- Makefile.PL lists prerequisites, license and repository.
+	- Tests use done_testing instead of no_plan.
+	- New tests: license, CVS keywords, test file conventions.
